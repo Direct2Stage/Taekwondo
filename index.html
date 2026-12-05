@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taekwondo Leren - Oefen Koreaanse Termen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito voor een vriendelijke Duolingo-stijl -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #ffffff;
+            color: #3c3c3c;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Tactile 3D Button & Card Styling */
+        .duo-card {
+            border: 2px solid #e5e5e5;
+            border-bottom-width: 4px;
+            transition: all 0.1s ease;
+            background-color: #ffffff;
+        }
+
+        .duo-card:hover:not(:disabled) {
+            background-color: #f7f7f7;
+        }
+
+        .duo-card:active:not(:disabled), .duo-card.pressed {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .duo-card.selected {
+            background-color: #ddf4ff;
+            border-color: #84d8ff;
+            color: #1899d6;
+        }
+
+        .duo-card.selected .key-badge {
+            border-color: #84d8ff;
+            color: #1899d6;
+        }
+
+        .duo-card.correct {
+            background-color: #d7ffb8;
+            border-color: #58cc02;
+            color: #58a700;
+        }
+
+        .duo-card.correct .key-badge {
+            border-color: #58cc02;
+            color: #58a700;
+        }
+
+        .duo-card.wrong {
+            background-color: #ffdfe0;
+            border-color: #ff4b4b;
+            color: #ea2b2b;
+        }
+
+        .duo-card.wrong .key-badge {
+            border-color: #ff4b4b;
+            color: #ea2b2b;
+        }
+
+        /* Tactile Action Buttons */
+        .duo-btn-green {
+            background-color: #58cc02;
+            border-bottom: 4px solid #58a700;
+            color: white;
+            transition: all 0.1s ease;
+        }
+        .duo-btn-green:hover:not(:disabled) {
+            background-color: #61e002;
+        }
+        .duo-btn-green:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .duo-btn-red {
+            background-color: #ff4b4b;
+            border-bottom: 4px solid #ea2b2b;
+            color: white;
+            transition: all 0.1s ease;
+        }
+        .duo-btn-red:hover:not(:disabled) {
+            background-color: #ff5c5c;
+        }
+        .duo-btn-red:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .duo-btn-disabled {
+            background-color: #e5e5e5;
+            border-bottom: 4px solid #cecece;
+            color: #afafaf;
+            cursor: not-allowed;
+        }
+
+        /* Smooth Progress Bar */
+        .progress-fill {
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Subtle Bounce Animation for Mascot & Celebrations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Bottom Drawer Slide Up */
+        .feedback-drawer {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- TOP HEADER: Close/Reset, Progress Bar, Streak/XP, Hearts & Mute -->
+    <header id="game-header" class="w-full max-w-4xl mx-auto px-4 pt-5 pb-3 flex items-center gap-3 sm:gap-5">
+        <!-- Reset / Restart Button -->
+        <button id="btn-reset" title="Les opnieuw starten" class="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-100 transition-colors focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <!-- Progress Bar Container -->
+        <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden relative">
+            <div id="progress-bar" class="progress-fill h-full bg-[#58cc02] rounded-full relative" style="width: 0%;">
+                <!-- Highlight shine inside progress bar -->
+                <div class="h-1.5 bg-white/30 rounded-full mx-2 mt-0.5"></div>
+            </div>
+        </div>
+
+        <!-- Stats & Audio Controls -->
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+            <!-- Streak Badge -->
+            <div id="streak-container" class="hidden sm:flex items-center gap-1 font-extrabold text-orange-500" title="Huidige reeks">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 23a7.5 7.5 0 0 1-5.138-12.963C8.204 8.774 11.5 6.5 11 1.5c6 4 9 8 3 14 1 0 2.5 0 5-2.47.27.773.5 1.604.5 2.47A7.5 7.5 0 0 1 12 23z"/>
+                </svg>
+                <span id="streak-count">0</span>
+            </div>
+
+            <!-- Hearts / Lives -->
+            <div id="hearts-container" class="flex items-center gap-1.5 font-extrabold text-[#ff4b4b]" title="Levens">
+                <svg id="heart-icon" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 fill-current transition-transform" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span id="hearts-count" class="text-lg">5</span>
+            </div>
+
+            <!-- Mute Toggle -->
+            <button id="btn-mute" title="Geluid aan/uit" class="p-2 text-gray-500 hover:text-gray-700 rounded-xl hover:bg-gray-100 transition-colors focus:outline-none">
+                <!-- Sound On Icon -->
+                <svg id="icon-sound-on" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <!-- Sound Off Icon (Hidden by default) -->
+                <svg id="icon-sound-off" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-4 sm:py-8 flex flex-col justify-center">
+        
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="w-full flex flex-col gap-6 animate-pop">
+            <!-- Review Round Banner (Shown when practicing missed questions) -->
+            <div id="review-badge" class="hidden self-start inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+                <span>🔄</span> Herhalingsronde — Laten we je foutjes verbeteren!
+            </div>
+
+            <!-- Question Title -->
+            <h1 id="question-prompt" class="text-2xl sm:text-3xl font-extrabold text-[#3c3c3c] leading-tight">
+                Wat betekent dit woord?
+            </h1>
+
+            <!-- Mascot & Speech Bubble Prompt -->
+            <div class="flex items-center gap-4 sm:gap-5 my-1">
+                <!-- Cute Taekwondo Martial Artist SVG Mascot -->
+                <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 animate-float">
+                    <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+                        <!-- Body / Dobok -->
+                        <path d="M30 110 C30 82, 90 82, 90 110 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+                        <!-- Dobok V-neck collar -->
+                        <path d="M48 86 L60 104 L72 86" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Black Belt -->
+                        <rect x="33" y="102" width="54" height="7" rx="3" fill="#1e293b"/>
+                        <!-- Head -->
+                        <circle cx="60" cy="54" r="30" fill="#fed7aa" stroke="#fdba74" stroke-width="2"/>
+                        <!-- Hair -->
+                        <path d="M30 50 C30 25, 90 25, 90 50 C85 38, 35 38, 30 50 Z" fill="#1e293b"/>
+                        <!-- Headband (Red/Blue Korean Taegeuk style) -->
+                        <rect x="30" y="38" width="60" height="8" rx="4" fill="#ef4444"/>
+                        <!-- Eyes -->
+                        <circle cx="49" cy="55" r="3.5" fill="#1e293b"/>
+                        <circle cx="71" cy="55" r="3.5" fill="#1e293b"/>
+                        <circle cx="50" cy="54" r="1.2" fill="#ffffff"/>
+                        <circle cx="72" cy="54" r="1.2" fill="#ffffff"/>
+                        <!-- Determined Happy Smile -->
+                        <path d="M53 66 Q60 72 67 66" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Rosy Cheeks -->
+                        <ellipse cx="42" cy="61" rx="4" ry="2.5" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="78" cy="61" rx="4" ry="2.5" fill="#fda4af" opacity="0.7"/>
+                    </svg>
+                </div>
+
+                <!-- Speech Bubble with Target Term -->
+                <div class="relative flex-1 bg-white border-2 border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <!-- Speech bubble tail -->
+                    <div class="absolute top-1/2 -left-2.5 -translate-y-1/2 w-4 h-4 bg-white border-l-2 border-b-2 border-gray-200 rotate-45"></div>
+                    <p id="target-word" class="text-xl sm:text-2xl font-extrabold text-[#1cb0f6] tracking-wide">
+                        Taekwondo
+                    </p>
+                    <p id="target-subtext" class="text-xs sm:text-sm font-bold text-gray-400 mt-1">
+                        Kies het juiste antwoord hieronder
+                    </p>
+                </div>
+            </div>
+
+            <!-- Multiple Choice Options Grid -->
+            <div id="options-container" class="grid grid-cols-1 gap-3 mt-2">
+                <!-- Options injected dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- COMPLETION SCREEN (Hidden initially) -->
+        <div id="completion-screen" class="hidden w-full flex flex-col items-center text-center gap-6 py-4 animate-pop">
+            <!-- Trophy Illustration -->
+            <div class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center bg-amber-100 rounded-full border-4 border-amber-300 shadow-inner animate-float">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M5 3h14a1 1 0 0 1 1 1v3a5 5 0 0 1-3.52 4.78A6.01 6.01 0 0 1 13 14.92V18h4a1 1 0 0 1 1 1v2H6v-2a1 1 0 0 1 1-1h4v-3.08a6.01 6.01 0 0 1-3.48-3.14A5 5 0 0 1 4 7V4a1 1 0 0 1 1-1zm1 2v2a3 3 0 0 0 2.18 2.88A6.02 6.02 0 0 1 8 8V5H6zm12 0h-2v3c0 .65-.1 1.28-.28 1.88A3 3 0 0 0 18 7V5z"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2 id="completion-title" class="text-3xl sm:text-4xl font-black text-[#ffc800] drop-shadow-sm">
+                    Les voltooid!
+                </h2>
+                <p id="completion-subtitle" class="text-gray-600 font-bold text-lg mt-2">
+                    Geweldig gedaan! Je beheerst de Taekwondo-termen steeds beter.
+                </p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-md mt-2">
+                <!-- XP Card -->
+                <div class="border-2 border-[#ffc800] rounded-2xl overflow-hidden bg-white shadow-sm">
+                    <div class="bg-[#ffc800] text-white text-xs font-extrabold uppercase py-1.5 tracking-wider">
+                        Totaal XP
+                    </div>
+                    <div class="py-4 font-black text-2xl text-[#ffc800] flex items-center justify-center gap-1">
+                        <span>⚡</span>
+                        <span id="final-xp">0</span>
+                    </div>
+                </div>
+
+                <!-- Accuracy Card -->
+                <div class="border-2 border-[#58cc02] rounded-2xl overflow-hidden bg-white shadow-sm">
+                    <div class="bg-[#58cc02] text-white text-xs font-extrabold uppercase py-1.5 tracking-wider">
+                        Nauwkeurig
+                    </div>
+                    <div class="py-4 font-black text-2xl text-[#58cc02] flex items-center justify-center gap-1">
+                        <span>🎯</span>
+                        <span id="final-accuracy">100%</span>
+                    </div>
+                </div>
+
+                <!-- Hearts Remaining Card -->
+                <div class="border-2 border-[#ff4b4b] rounded-2xl overflow-hidden bg-white shadow-sm">
+                    <div class="bg-[#ff4b4b] text-white text-xs font-extrabold uppercase py-1.5 tracking-wider">
+                        Hartjes
+                    </div>
+                    <div class="py-4 font-black text-2xl text-[#ff4b4b] flex items-center justify-center gap-1">
+                        <span>❤️</span>
+                        <span id="final-hearts">5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Glossary Summary Box -->
+            <div class="w-full max-w-md bg-gray-50 border-2 border-gray-200 rounded-2xl p-4 text-left mt-2">
+                <h3 class="font-extrabold text-gray-700 text-sm uppercase tracking-wider mb-2.5">Overzicht van de termen:</h3>
+                <div id="glossary-list" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <button id="btn-play-again" class="w-full max-w-md py-4 rounded-2xl duo-btn-green font-extrabold text-lg uppercase tracking-wider mt-2 cursor-pointer">
+                Nog een keer oefenen
+            </button>
+        </div>
+
+        <!-- OUT OF HEARTS SCREEN (Hidden initially) -->
+        <div id="gameover-screen" class="hidden w-full flex flex-col items-center text-center gap-6 py-6 animate-pop">
+            <div class="w-28 h-28 flex items-center justify-center bg-red-100 rounded-full border-4 border-red-200">
+                <span class="text-6xl">💔</span>
+            </div>
+            <div>
+                <h2 class="text-3xl font-black text-[#ff4b4b]">
+                    Geen hartjes meer!
+                </h2>
+                <p class="text-gray-600 font-bold text-lg mt-2 max-w-md">
+                    Geen zorgen, van fouten leer je! Probeer de les opnieuw om alle termen onder de knie te krijgen.
+                </p>
+            </div>
+            <button id="btn-retry-gameover" class="w-full max-w-md py-4 rounded-2xl duo-btn-green font-extrabold text-lg uppercase tracking-wider mt-2 cursor-pointer">
+                Opnieuw proberen
+            </button>
+        </div>
+
+    </main>
+
+    <!-- STICKY BOTTOM FOOTER & FEEDBACK BANNER -->
+    <footer id="bottom-footer" class="w-full border-t-2 border-gray-200 bg-white sticky bottom-0 z-20 transition-colors duration-200">
+        <!-- Default Action State (Check Button) -->
+        <div id="action-bar" class="max-w-4xl mx-auto px-4 py-4 sm:py-6 flex items-center justify-between">
+            <div class="hidden sm:block text-sm font-bold text-gray-400">
+                Tip: Gebruik toetsen <kbd class="px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-600">1</kbd> - <kbd class="px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-600">4</kbd> en <kbd class="px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-600">Enter</kbd>
+            </div>
+            <button id="btn-check" disabled class="w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl duo-btn-disabled font-extrabold text-base sm:text-lg uppercase tracking-wider">
+                Controleer
+            </button>
+        </div>
+
+        <!-- Feedback Banner (Hidden until checked) -->
+        <div id="feedback-bar" class="hidden max-w-4xl mx-auto px-4 py-5 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <!-- Status Icon Circle -->
+                <div id="feedback-icon-bg" class="w-12 h-12 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
+                    <svg id="feedback-icon-correct" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-[#58cc02] hidden" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    <svg id="feedback-icon-wrong" xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-[#ff4b4b] hidden" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+
+                <div>
+                    <h3 id="feedback-title" class="text-xl sm:text-2xl font-black">
+                        Geweldig!
+                    </h3>
+                    <p id="feedback-detail" class="text-sm sm:text-base font-bold mt-0.5">
+                        <!-- Correct answer text shown when wrong -->
+                    </p>
+                </div>
+            </div>
+
+            <button id="btn-continue" class="w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl font-extrabold text-base sm:text-lg uppercase tracking-wider cursor-pointer">
+                Doorgaan
+            </button>
+        </div>
+    </footer>
+
+    <!-- CUSTOM CONFIRMATION MODAL FOR RESET (Replaces browser confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl animate-pop">
+            <div class="text-4xl mb-3">🥋</div>
+            <h3 class="text-xl font-black text-gray-800">Weet je het zeker?</h3>
+            <p class="text-gray-600 font-bold text-sm mt-2">
+                Als je nu stopt, gaat je voortgang van deze les verloren.
+            </p>
+            <div class="flex flex-col gap-2.5 mt-6">
+                <button id="btn-confirm-reset" class="w-full py-3 rounded-2xl duo-btn-red font-extrabold uppercase tracking-wider text-sm cursor-pointer">
+                    Ja, opnieuw beginnen
+                </button>
+                <button id="btn-cancel-reset" class="w-full py-3 rounded-2xl border-2 border-gray-200 hover:bg-gray-100 text-gray-600 font-extrabold uppercase tracking-wider text-sm cursor-pointer">
+                    Blijf oefenen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. TAEKWONDO VOCABULARY DATA (EXACT TERMS)
+        // ==========================================
+        const TAEKWONDO_TERMS = [
+            { id: 1, korean: "Taekwondo", dutch: 'de "manier" van het trappen en de vuist' },
+            { id: 2, korean: "Tae", dutch: "trappen" },
+            { id: 3, korean: "Do", dutch: "manier/weg" },
+            { id: 4, korean: "Charyot", dutch: "In de houding staat" },
+            { id: 5, korean: "Junbi", dutch: "Klaar staan" },
+            { id: 6, korean: "Kwon", dutch: "vuist" },
+            { id: 7, korean: "Dobok", dutch: "Taekwondo-pak" },
+            { id: 8, korean: "Gyeong-Rye", dutch: "Groeten" }
+        ];
+
+        // ==========================================
+        // 2. WEB AUDIO API SOUND SYNTHESIZER
+        // ==========================================
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            // Subtle click sound when selecting an option
+            playSelect() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(620, this.ctx.currentTime + 0.05);
+
+                gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.05);
+            }
+
+            // Cheerful two-note chime for correct answer
+            playCorrect() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const notes = [587.33, 880]; // D5 -> A5
+
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+
+                    gain.gain.setValueAtTime(0.18, now + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.1);
+                    osc.stop(now + idx * 0.1 + 0.35);
+                });
+            }
+
+            // Gentle low thud for wrong answer
+            playWrong() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(125, now + 0.28);
+
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+
+            // Celebratory fanfare on lesson completion
+            playFanfare() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const melody = [
+                    { freq: 523.25, time: 0, dur: 0.15 },    // C5
+                    { freq: 659.25, time: 0.12, dur: 0.15 }, // E5
+                    { freq: 783.99, time: 0.24, dur: 0.15 }, // G5
+                    { freq: 1046.50, time: 0.38, dur: 0.5 }  // C6
+                ];
+
+                melody.forEach(note => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.freq, now + note.time);
+
+                    gain.gain.setValueAtTime(0.2, now + note.time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + note.time + note.dur);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + note.time);
+                    osc.stop(now + note.time + note.dur);
+                });
+            }
+        }
+
+        const sounds = new SoundEffects();
+
+        // ==========================================
+        // 3. GAME STATE & LESSON GENERATOR
+        // ==========================================
+        const INITIAL_HEARTS = 5;
+        let state = {
+            questions: [],
+            currentIndex: 0,
+            initialTotalQuestions: 12,
+            completedCount: 0,
+            selectedOptionIndex: null,
+            isAnswered: false,
+            hearts: INITIAL_HEARTS,
+            streak: 0,
+            xp: 0,
+            totalAttempts: 0,
+            correctAttempts: 0
+        };
+
+        // Utility: Fisher-Yates Shuffle
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Generate 12 balanced questions covering all 8 terms in both directions
+        function generateLessonQuestions() {
+            const allPossible = [];
+
+            // Create both directions for each of the 8 terms (16 total pool)
+            TAEKWONDO_TERMS.forEach(term => {
+                // Direction A: Korean -> Dutch
+                allPossible.push({
+                    termId: term.id,
+                    direction: 'KO_TO_NL',
+                    prompt: `Wat betekent "${term.korean}"?`,
+                    targetWord: term.korean,
+                    correctAnswer: term.dutch,
+                    isReview: false
+                });
+
+                // Direction B: Dutch -> Korean
+                allPossible.push({
+                    termId: term.id,
+                    direction: 'NL_TO_KO',
+                    prompt: `Hoe zeg je "${term.dutch}" in het Koreaans?`,
+                    targetWord: term.dutch,
+                    correctAnswer: term.korean,
+                    isReview: false
+                });
+            });
+
+            // Guarantee all 8 terms appear at least once, plus 4 extra mixed-direction questions = 12 questions
+            const shuffledTerms = shuffle(TAEKWONDO_TERMS);
+            const selectedQuestions = [];
+
+            // First 8 questions: each term once, alternating directions
+            shuffledTerms.forEach((term, index) => {
+                const dir = index % 2 === 0 ? 'KO_TO_NL' : 'NL_TO_KO';
+                selectedQuestions.push({
+                    termId: term.id,
+                    direction: dir,
+                    prompt: dir === 'KO_TO_NL'
+                        ? `Wat betekent "${term.korean}"?`
+                        : `Hoe zeg je "${term.dutch}" in het Koreaans?`,
+                    targetWord: dir === 'KO_TO_NL' ? term.korean : term.dutch,
+                    correctAnswer: dir === 'KO_TO_NL' ? term.dutch : term.korean,
+                    isReview: false
+                });
+            });
+
+            // Next 4 questions: opposite direction for 4 random terms
+            const extraTerms = shuffle(TAEKWONDO_TERMS).slice(0, 4);
+            extraTerms.forEach((term, index) => {
+                // Find the direction we didn't use for this term yet
+                const existing = selectedQuestions.find(q => q.termId === term.id);
+                const dir = existing.direction === 'KO_TO_NL' ? 'NL_TO_KO' : 'KO_TO_NL';
+                selectedQuestions.push({
+                    termId: term.id,
+                    direction: dir,
+                    prompt: dir === 'KO_TO_NL'
+                        ? `Wat betekent "${term.korean}"?`
+                        : `Hoe zeg je "${term.dutch}" in het Koreaans?`,
+                    targetWord: dir === 'KO_TO_NL' ? term.korean : term.dutch,
+                    correctAnswer: dir === 'KO_TO_NL' ? term.dutch : term.korean,
+                    isReview: false
+                });
+            });
+
+            // Shuffle final 12 questions and attach 4 shuffled options to each
+            return shuffle(selectedQuestions).map(q => buildQuestionOptions(q));
+        }
+
+        function buildQuestionOptions(question) {
+            const distractorsPool = TAEKWONDO_TERMS
+                .filter(t => t.id !== question.termId)
+                .map(t => question.direction === 'KO_TO_NL' ? t.dutch : t.korean);
+
+            const chosenDistractors = shuffle(distractorsPool).slice(0, 3);
+            const options = shuffle([question.correctAnswer, ...chosenDistractors]);
+
+            return {
+                ...question,
+                options
+            };
+        }
+
+        // ==========================================
+        // 4. DOM ELEMENTS & UI RENDERING
+        // ==========================================
+        const elProgressBar = document.getElementById('progress-bar');
+        const elHeartsCount = document.getElementById('hearts-count');
+        const elHeartIcon = document.getElementById('heart-icon');
+        const elStreakCount = document.getElementById('streak-count');
+        const elStreakContainer = document.getElementById('streak-container');
+
+        const elQuizScreen = document.getElementById('quiz-screen');
+        const elCompletionScreen = document.getElementById('completion-screen');
+        const elGameoverScreen = document.getElementById('gameover-screen');
+
+        const elReviewBadge = document.getElementById('review-badge');
+        const elQuestionPrompt = document.getElementById('question-prompt');
+        const elTargetWord = document.getElementById('target-word');
+        const elTargetSubtext = document.getElementById('target-subtext');
+        const elOptionsContainer = document.getElementById('options-container');
+
+        const elBottomFooter = document.getElementById('bottom-footer');
+        const elActionBar = document.getElementById('action-bar');
+        const elBtnCheck = document.getElementById('btn-check');
+
+        const elFeedbackBar = document.getElementById('feedback-bar');
+        const elFeedbackIconCorrect = document.getElementById('feedback-icon-correct');
+        const elFeedbackIconWrong = document.getElementById('feedback-icon-wrong');
+        const elFeedbackTitle = document.getElementById('feedback-title');
+        const elFeedbackDetail = document.getElementById('feedback-detail');
+        const elBtnContinue = document.getElementById('btn-continue');
+
+        function startNewLesson() {
+            const generated = generateLessonQuestions();
+            state = {
+                questions: generated,
+                currentIndex: 0,
+                initialTotalQuestions: generated.length,
+                completedCount: 0,
+                selectedOptionIndex: null,
+                isAnswered: false,
+                hearts: INITIAL_HEARTS,
+                streak: 0,
+                xp: 0,
+                totalAttempts: 0,
+                correctAttempts: 0
+            };
+
+            // Reset screen visibility
+            elQuizScreen.classList.remove('hidden');
+            elCompletionScreen.classList.add('hidden');
+            elGameoverScreen.classList.add('hidden');
+            elBottomFooter.classList.remove('hidden');
+
+            updateHeaderUI();
+            renderCurrentQuestion();
+        }
+
+        function updateHeaderUI() {
+            // Progress bar tracks completed questions out of total current queue
+            const progressPercent = Math.min(100, Math.round((state.completedCount / state.questions.length) * 100));
+            elProgressBar.style.width = `${progressPercent}%`;
+
+            elHeartsCount.textContent = state.hearts;
+            elStreakCount.textContent = state.streak;
+
+            if (state.streak >= 2) {
+                elStreakContainer.classList.remove('hidden');
+                elStreakContainer.classList.add('flex');
+            } else {
+                elStreakContainer.classList.add('hidden');
+                elStreakContainer.classList.remove('flex');
+            }
+        }
+
+        function renderCurrentQuestion() {
+            const q = state.questions[state.currentIndex];
+            state.selectedOptionIndex = null;
+            state.isAnswered = false;
+
+            // Review badge if practicing a previously missed question
+            if (q.isReview) {
+                elReviewBadge.classList.remove('hidden');
+            } else {
+                elReviewBadge.classList.add('hidden');
+            }
+
+            // Set question prompt & target bubble
+            elQuestionPrompt.textContent = q.direction === 'KO_TO_NL'
+                ? "Wat betekent dit Koreaanse woord?"
+                : "Kies de juiste Koreaanse term:";
+
+            elTargetWord.textContent = q.targetWord;
+            elTargetSubtext.textContent = q.direction === 'KO_TO_NL'
+                ? "Kies de Nederlandse betekenis"
+                : "Kies het Koreaanse begrip";
+
+            // Render 4 Multiple-Choice Cards
+            elOptionsContainer.innerHTML = '';
+            q.options.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'duo-card w-full p-4 sm:p-4.5 rounded-2xl flex items-center gap-3.5 text-left cursor-pointer focus:outline-none';
+                btn.dataset.index = idx;
+
+                btn.innerHTML = `
+                    <span class="key-badge w-8 h-8 rounded-lg border-2 border-gray-200 flex items-center justify-center text-sm font-extrabold text-gray-400 shrink-0">
+                        ${idx + 1}
+                    </span>
+                    <span class="text-base sm:text-lg font-extrabold leading-snug">
+                        ${optionText}
+                    </span>
+                `;
+
+                btn.addEventListener('click', () => selectOption(idx));
+                elOptionsContainer.appendChild(btn);
+            });
+
+            // Reset bottom footer to "Controleer" state
+            resetFooterToAction();
+        }
+
+        function selectOption(index) {
+            if (state.isAnswered) return;
+
+            sounds.playSelect();
+            state.selectedOptionIndex = index;
+
+            const cards = elOptionsContainer.querySelectorAll('.duo-card');
+            cards.forEach((card, idx) => {
+                if (idx === index) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+
+            // Enable Check button
+            elBtnCheck.disabled = false;
+            elBtnCheck.classList.remove('duo-btn-disabled');
+            elBtnCheck.classList.add('duo-btn-green', 'cursor-pointer');
+        }
+
+        function checkAnswer() {
+            if (state.isAnswered || state.selectedOptionIndex === null) return;
+            state.isAnswered = true;
+            state.totalAttempts++;
+
+            const currentQ = state.questions[state.currentIndex];
+            const chosenText = currentQ.options[state.selectedOptionIndex];
+            const isCorrect = chosenText === currentQ.correctAnswer;
+
+            const cards = elOptionsContainer.querySelectorAll('.duo-card');
+            cards.forEach((card, idx) => {
+                card.disabled = true;
+                card.classList.remove('selected');
+                const optText = currentQ.options[idx];
+
+                if (optText === currentQ.correctAnswer) {
+                    card.classList.add('correct');
+                } else if (idx === state.selectedOptionIndex && !isCorrect) {
+                    card.classList.add('wrong');
+                }
+            });
+
+            if (isCorrect) {
+                sounds.playCorrect();
+                state.completedCount++;
+                state.correctAttempts++;
+                state.streak++;
+                state.xp += 10 + (state.streak >= 3 ? 5 : 0);
+
+                showFeedbackBanner(true, currentQ.correctAnswer);
+            } else {
+                sounds.playWrong();
+                state.hearts = Math.max(0, state.hearts - 1);
+                state.streak = 0;
+
+                // Animate heart loss
+                elHeartIcon.classList.add('animate-shake');
+                setTimeout(() => elHeartIcon.classList.remove('animate-shake'), 450);
+
+                // Push a fresh copy of this missed question to the end of the lesson queue (Duolingo review mechanic)
+                const reviewCopy = buildQuestionOptions({
+                    ...currentQ,
+                    isReview: true
+                });
+                state.questions.push(reviewCopy);
+
+                showFeedbackBanner(false, currentQ.correctAnswer);
+            }
+
+            updateHeaderUI();
+        }
+
+        function resetFooterToAction() {
+            elBottomFooter.className = 'w-full border-t-2 border-gray-200 bg-white sticky bottom-0 z-20 transition-colors duration-200';
+            elActionBar.classList.remove('hidden');
+            elFeedbackBar.classList.add('hidden');
+
+            elBtnCheck.disabled = true;
+            elBtnCheck.className = 'w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl duo-btn-disabled font-extrabold text-base sm:text-lg uppercase tracking-wider';
+        }
+
+        function showFeedbackBanner(isCorrect, correctAnswerText) {
+            elActionBar.classList.add('hidden');
+            elFeedbackBar.classList.remove('hidden');
+
+            if (isCorrect) {
+                elBottomFooter.className = 'w-full border-t-2 border-[#b8f28b] bg-[#d7ffb8] sticky bottom-0 z-20 transition-colors duration-200';
+                elFeedbackIconCorrect.classList.remove('hidden');
+                elFeedbackIconWrong.classList.add('hidden');
+
+                const praises = ["Geweldig!", "Uitstekend!", "Goed gedaan!", "Super!", "Helemaal juist!"];
+                elFeedbackTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
+                elFeedbackTitle.className = 'text-xl sm:text-2xl font-black text-[#58a700]';
+
+                elFeedbackDetail.textContent = state.streak >= 3
+                    ? `🔥 ${state.streak} op een rij! (+15 XP)`
+                    : `+10 XP`;
+                elFeedbackDetail.className = 'text-sm sm:text-base font-bold text-[#58a700] mt-0.5';
+
+                elBtnContinue.textContent = 'DOORGAAN';
+                elBtnContinue.className = 'w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl duo-btn-green font-extrabold text-base sm:text-lg uppercase tracking-wider cursor-pointer';
+            } else {
+                elBottomFooter.className = 'w-full border-t-2 border-[#ffb2b2] bg-[#ffdfe0] sticky bottom-0 z-20 transition-colors duration-200';
+                elFeedbackIconCorrect.classList.add('hidden');
+                elFeedbackIconWrong.classList.remove('hidden');
+
+                elFeedbackTitle.textContent = 'Helaas, dat is niet juist';
+                elFeedbackTitle.className = 'text-xl sm:text-2xl font-black text-[#ea2b2b]';
+
+                elFeedbackDetail.innerHTML = `Juiste antwoord: <span class="underline">${correctAnswerText}</span>`;
+                elFeedbackDetail.className = 'text-sm sm:text-base font-bold text-[#ea2b2b] mt-0.5';
+
+                elBtnContinue.textContent = 'BEGREPEN';
+                elBtnContinue.className = 'w-full sm:w-auto sm:min-w-[180px] py-3.5 px-8 rounded-2xl duo-btn-red font-extrabold text-base sm:text-lg uppercase tracking-wider cursor-pointer';
+            }
+        }
+
+        function handleNextStep() {
+            // Check if player ran out of hearts
+            if (state.hearts <= 0) {
+                showGameOverScreen();
+                return;
+            }
+
+            state.currentIndex++;
+
+            if (state.currentIndex >= state.questions.length) {
+                showCompletionScreen();
+            } else {
+                renderCurrentQuestion();
+            }
+        }
+
+        function showCompletionScreen() {
+            sounds.playFanfare();
+            elProgressBar.style.width = '100%';
+
+            elQuizScreen.classList.add('hidden');
+            elBottomFooter.classList.add('hidden');
+            elCompletionScreen.classList.remove('hidden');
+
+            const accuracy = state.totalAttempts > 0
+                ? Math.round((state.correctAttempts / state.totalAttempts) * 100)
+                : 100;
+
+            document.getElementById('final-xp').textContent = `${state.xp} XP`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('final-hearts').textContent = `${state.hearts}/${INITIAL_HEARTS}`;
+
+            // Render helpful vocabulary recap
+            const glossaryList = document.getElementById('glossary-list');
+            glossaryList.innerHTML = TAEKWONDO_TERMS.map(t => `
+                <div class="flex flex-col py-1 border-b border-gray-200/70 last:border-b-0">
+                    <span class="font-extrabold text-[#1cb0f6]">${t.korean}</span>
+                    <span class="text-gray-600 font-semibold text-xs">${t.dutch}</span>
+                </div>
+            `).join('');
+        }
+
+        function showGameOverScreen() {
+            elQuizScreen.classList.add('hidden');
+            elBottomFooter.classList.add('hidden');
+            elGameoverScreen.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 5. EVENT LISTENERS & KEYBOARD SHORTCUTS
+        // ==========================================
+        elBtnCheck.addEventListener('click', checkAnswer);
+        elBtnContinue.addEventListener('click', handleNextStep);
+
+        document.getElementById('btn-play-again').addEventListener('click', startNewLesson);
+        document.getElementById('btn-retry-gameover').addEventListener('click', startNewLesson);
+
+        // Mute Button Toggle
+        const elBtnMute = document.getElementById('btn-mute');
+        const elIconSoundOn = document.getElementById('icon-sound-on');
+        const elIconSoundOff = document.getElementById('icon-sound-off');
+
+        elBtnMute.addEventListener('click', () => {
+            const isMuted = sounds.toggleMute();
+            if (isMuted) {
+                elIconSoundOn.classList.add('hidden');
+                elIconSoundOff.classList.remove('hidden');
+            } else {
+                elIconSoundOn.classList.remove('hidden');
+                elIconSoundOff.classList.add('hidden');
+                sounds.playSelect();
+            }
+        });
+
+        // Reset Confirmation Modal
+        const elResetModal = document.getElementById('reset-modal');
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            if (state.completedCount === 0 && !state.isAnswered) {
+                startNewLesson();
+            } else {
+                elResetModal.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+            elResetModal.classList.add('hidden');
+        });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+            elResetModal.classList.add('hidden');
+            startNewLesson();
+        });
+
+        // Keyboard Support (1-4 for options, Enter/Space to check or continue)
+        document.addEventListener('keydown', (e) => {
+            if (!elResetModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') elResetModal.classList.add('hidden');
+                return;
+            }
+
+            if (elQuizScreen.classList.contains('hidden')) return;
+
+            if (['1', '2', '3', '4'].includes(e.key) && !state.isAnswered) {
+                const idx = parseInt(e.key, 10) - 1;
+                selectOption(idx);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!state.isAnswered && state.selectedOptionIndex !== null) {
+                    checkAnswer();
+                } else if (state.isAnswered) {
+                    handleNextStep();
+                }
+            }
+        });
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', startNewLesson);
+    </script>
+</body>
+</html>
